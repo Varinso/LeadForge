@@ -1,0 +1,2 @@
+- [ ] Keep live campaigns and integrations behind sign-in; add an optional no-login demo with browser-local sample data and disabled external actions.
+- [ ] Verify demo navigation and representative local changes; check diagnostics and commit the finished work.
