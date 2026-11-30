@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The public root opens the browser-local demo; keep all cloud-backed campaigns and integrations under `_authenticated` so demo access never weakens live-data privacy.

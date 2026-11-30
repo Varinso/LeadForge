@@ -13,6 +13,22 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({
     next: typeof s.next === "string" ? s.next : undefined,
   }),
+  head: () => ({
+    meta: [
+      { title: "Sign In — LeadForge" },
+      {
+        name: "description",
+        content: "Sign in to open your private LeadForge campaigns and integrations.",
+      },
+      { property: "og:title", content: "Sign In — LeadForge" },
+      {
+        property: "og:description",
+        content: "Access your private LeadForge prospecting workspace.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AuthPage,
 });
 

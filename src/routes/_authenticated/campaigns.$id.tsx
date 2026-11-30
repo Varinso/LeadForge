@@ -37,6 +37,22 @@ import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/campaigns/$id")({
+  head: () => ({
+    meta: [
+      { title: "Campaign Prospects — LeadForge" },
+      {
+        name: "description",
+        content: "Review, score, filter, and manage prospects in a private LeadForge campaign.",
+      },
+      { property: "og:title", content: "Campaign Prospects — LeadForge" },
+      {
+        property: "og:description",
+        content: "Manage outreach drafts and prospect activity for your campaign.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CampaignDetail,
 });
 

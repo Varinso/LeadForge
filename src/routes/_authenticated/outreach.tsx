@@ -13,7 +13,22 @@ import { Loader2, Upload, Download, Mail } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/outreach")({
-  head: () => ({ meta: [{ title: "Upload & Email — LeadForge" }] }),
+  head: () => ({
+    meta: [
+      { title: "Upload & Email — LeadForge" },
+      {
+        name: "description",
+        content: "Import prospect CSV files, enrich contacts, and prepare email outreach in LeadForge.",
+      },
+      { property: "og:title", content: "Upload & Email — LeadForge" },
+      {
+        property: "og:description",
+        content: "Import and manage prospect lists and email outreach for your private workspace.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ImportPage,
 });
 

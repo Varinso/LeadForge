@@ -22,6 +22,22 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/campaigns/new")({
+  head: () => ({
+    meta: [
+      { title: "New Campaign — LeadForge" },
+      {
+        name: "description",
+        content: "Set target criteria and filters for a new LeadForge prospect campaign.",
+      },
+      { property: "og:title", content: "New Campaign — LeadForge" },
+      {
+        property: "og:description",
+        content: "Create a targeted prospect campaign in LeadForge.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: NewCampaign,
 });
 

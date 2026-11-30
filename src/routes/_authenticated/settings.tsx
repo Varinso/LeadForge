@@ -12,6 +12,22 @@ import { toast } from "sonner";
 import { Loader2, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  head: () => ({
+    meta: [
+      { title: "Integration Settings — LeadForge" },
+      {
+        name: "description",
+        content: "Manage private GoHighLevel connection settings for your LeadForge workspace.",
+      },
+      { property: "og:title", content: "Integration Settings — LeadForge" },
+      {
+        property: "og:description",
+        content: "Configure private integrations for your LeadForge workspace.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: SettingsPage,
 });
 
