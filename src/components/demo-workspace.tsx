@@ -466,7 +466,7 @@ export function DemoWorkspace() {
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
             <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-muted-foreground">
-              Changes stay in this browser. Lead collection, email sending, calls, and GoHighLevel actions are off here.
+              Demo changes stay in this browser. Sign in to collect live leads and use your connected tools.
             </p>
           </div>
 
@@ -947,8 +947,15 @@ function NewCampaignView({ offer, onOfferChange, onSubmit }: { offer: string; on
         </div>
       </div>
       <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-lg text-sm text-muted-foreground">This saves a local draft only. It will not scrape real businesses or generate live AI content.</p>
-        <Button type="submit" className="gap-2"><Plus className="size-4" aria-hidden="true" />Create demo campaign</Button>
+        <p className="max-w-lg text-sm text-muted-foreground">Choose live collection to find real businesses, or save a browser-only demo campaign.</p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild variant="outline" className="gap-2">
+            <Link to="/auth" search={{ next: "/campaigns/new" }}>
+              <Search className="size-4" aria-hidden="true" />Collect live leads
+            </Link>
+          </Button>
+          <Button type="submit" className="gap-2"><Plus className="size-4" aria-hidden="true" />Create demo campaign</Button>
+        </div>
       </div>
     </form>
   );
