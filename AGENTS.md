@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - The public root opens the browser-local demo; keep all cloud-backed campaigns and integrations under `_authenticated` so demo access never weakens live-data privacy.
+- Keep cloud-backed campaign and lead listings under `_authenticated`, with owner-scoped data returned by authenticated server functions, so demo access cannot expose live records.

@@ -67,6 +67,37 @@ export const listCampaigns = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
+export const listLeads = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    const { data: leads, error } = await supabase
+      .from("leads")
+      .select("*, campaigns(id, name, status)")
+      .eq("user_id", userId)
+      .order("lead_score", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const leadIds = (leads ?? []).map((lead) => lead.id);
+    const emailSentIds = new Set<string>();
+    const calledIds = new Set<string>();
+    if (leadIds.length > 0) {
+      const [{ data: sends }, { data: calls }] = await Promise.all([
+        supabase.from("email_sends").select("lead_id").in("lead_id", leadIds).eq("user_id", userId),
+        supabase.from("call_logs").select("lead_id").in("lead_id", leadIds).eq("user_id", userId),
+      ]);
+      for (const send of sends ?? []) emailSentIds.add(send.lead_id);
+      for (const call of calls ?? []) calledIds.add(call.lead_id);
+    }
+
+    return (leads ?? []).map((lead) => ({
+      ...lead,
+      email_sent: emailSentIds.has(lead.id),
+      called: calledIds.has(lead.id),
+    }));
+  });
+
 export const getCampaign = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
