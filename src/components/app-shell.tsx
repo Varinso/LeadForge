@@ -1,7 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Plus, LogOut, Target, Settings, Calendar, Upload } from "lucide-react";
+import { LayoutDashboard, Plus, LogOut, Target, Settings, Calendar, Upload, Users } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -19,6 +19,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const navItems = [
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { to: "/campaigns", label: "Campaigns", icon: Target },
+    { to: "/leads", label: "Leads", icon: Users },
     { to: "/campaigns/new", label: "New campaign", icon: Plus },
     { to: "/outreach", label: "Upload & Email", icon: Upload },
     { to: "/calendar", label: "Calendar", icon: Calendar },
@@ -39,7 +41,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {navItems.map((item) => {
             const active =
               pathname === item.to ||
-              (item.to === "/dashboard" && pathname.startsWith("/campaigns/") && pathname !== "/campaigns/new");
+              (item.to === "/campaigns" &&
+                (pathname === "/campaigns/" ||
+                  (pathname.startsWith("/campaigns/") && pathname !== "/campaigns/new")));
             return (
               <Link
                 key={item.to}

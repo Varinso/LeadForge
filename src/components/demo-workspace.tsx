@@ -56,11 +56,12 @@ import {
 } from "@/lib/demo-data";
 import { toast } from "sonner";
 
-type View = "overview" | "campaigns" | "new" | "upload" | "calendar" | "settings";
+type View = "overview" | "campaigns" | "leads" | "new" | "upload" | "calendar" | "settings";
 
 const NAV_ITEMS: Array<{ id: View; label: string; icon: typeof LayoutDashboard }> = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "campaigns", label: "Campaigns", icon: Users },
+  { id: "leads", label: "Leads", icon: Users },
   { id: "new", label: "New campaign", icon: Plus },
   { id: "upload", label: "Upload & Email", icon: Upload },
   { id: "calendar", label: "Calendar", icon: CalendarDays },
@@ -70,6 +71,7 @@ const NAV_ITEMS: Array<{ id: View; label: string; icon: typeof LayoutDashboard }
 const VIEW_INFO: Record<View, { title: string; description: string }> = {
   overview: { title: "Overview", description: "Your prospect pipeline at a glance." },
   campaigns: { title: "Campaigns", description: "Review prospects and manage your local examples." },
+  leads: { title: "Leads", description: "Browse and filter all prospects across your campaigns." },
   new: { title: "New campaign", description: "Define who you want to reach." },
   upload: { title: "Upload & Email", description: "Import a list or create a blank CSV header." },
   calendar: { title: "Calendar", description: "Plan follow-ups and meetings in this browser." },
@@ -223,6 +225,9 @@ export function DemoWorkspace() {
   const [search, setSearch] = useState("");
   const [websiteFilter, setWebsiteFilter] = useState("all");
   const [emailFilter, setEmailFilter] = useState("all");
+  const [leadSearch, setLeadSearch] = useState("");
+  const [leadStatusFilter, setLeadStatusFilter] = useState("all");
+  const [leadCampaignFilter, setLeadCampaignFilter] = useState("all");
   const [offer, setOffer] = useState("Local SEO");
   const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
   const [columnEmail, setColumnEmail] = useState("");
@@ -499,6 +504,19 @@ export function DemoWorkspace() {
               onSearch={setSearch}
               onWebsiteFilter={setWebsiteFilter}
               onEmailFilter={setEmailFilter}
+              onOpenLead={(leadId) => setSelectedLeadId(leadId)}
+            />
+          )}
+
+          {view === "leads" && (
+            <DemoLeadsView
+              campaigns={workspace.campaigns}
+              search={leadSearch}
+              statusFilter={leadStatusFilter}
+              campaignFilter={leadCampaignFilter}
+              onSearch={setLeadSearch}
+              onStatusFilter={setLeadStatusFilter}
+              onCampaignFilter={setLeadCampaignFilter}
               onOpenLead={(leadId) => setSelectedLeadId(leadId)}
             />
           )}
@@ -905,6 +923,166 @@ function CampaignsView({
           <p className="mt-1 text-sm text-muted-foreground">Create a local campaign or import a CSV.</p>
         </div>
       )}
+    </div>
+  );
+}
+
+function DemoLeadsView({
+  campaigns,
+  search,
+  statusFilter,
+  campaignFilter,
+  onSearch,
+  onStatusFilter,
+  onCampaignFilter,
+  onOpenLead,
+}: {
+  campaigns: DemoCampaign[];
+  search: string;
+  statusFilter: string;
+  campaignFilter: string;
+  onSearch: (value: string) => void;
+  onStatusFilter: (value: string) => void;
+  onCampaignFilter: (value: string) => void;
+  onOpenLead: (leadId: string) => void;
+}) {
+  const leads = campaigns.flatMap((campaign) =>
+    campaign.leads.map((lead) => ({
+      ...lead,
+      campaignId: campaign.id,
+      campaignName: campaign.name,
+    })),
+  );
+  const query = search.trim().toLowerCase();
+  const visibleLeads = leads.filter((lead) => {
+    const matchesText =
+      !query ||
+      [lead.name, lead.email, lead.phone, lead.website, lead.address, lead.category, lead.campaignName]
+        .some((value) => value.toLowerCase().includes(query));
+    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
+    const matchesCampaign = campaignFilter === "all" || lead.campaignId === campaignFilter;
+    return matchesText && matchesStatus && matchesCampaign;
+  });
+  const highFitCount = leads.filter((lead) => lead.score >= 80).length;
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatTile icon={Users} label="All leads" value={leads.length} detail="Across all campaigns" />
+        <StatTile icon={Target} label="High-fit leads" value={highFitCount} detail="Lead score of 80 or higher" />
+        <StatTile icon={Search} label="Currently shown" value={visibleLeads.length} detail="Matches your filters" />
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_240px]">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            value={search}
+            onChange={(event) => onSearch(event.target.value)}
+            placeholder="Search businesses, contacts, websites"
+            className="pl-9"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={onStatusFilter}>
+          <SelectTrigger aria-label="Filter leads by status"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>
+            {STATUS_OPTIONS.map((status) => (
+              <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={campaignFilter} onValueChange={onCampaignFilter}>
+          <SelectTrigger aria-label="Filter leads by campaign"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All campaigns</SelectItem>
+            {campaigns.map((campaign) => (
+              <SelectItem key={campaign.id} value={campaign.id}>{campaign.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <section className="overflow-hidden rounded-lg border border-border bg-card" aria-label="All leads">
+        {visibleLeads.length === 0 ? (
+          <div className="px-5 py-14 text-center">
+            <h2 className="font-semibold">{leads.length > 0 ? "No matching leads" : "No leads collected yet"}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {leads.length > 0 ? "Try changing the status, campaign, or search." : "Import a list or create a campaign to add leads."}
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="divide-y divide-border lg:hidden">
+              {visibleLeads.map((lead) => (
+                <article key={lead.id} className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Button type="button" variant="link" className="h-auto justify-start p-0 text-left font-semibold" onClick={() => onOpenLead(lead.id)}>
+                        {lead.name}<ArrowRight className="ml-1 size-3.5" aria-hidden="true" />
+                      </Button>
+                      <p className="mt-1 truncate text-xs text-muted-foreground">{lead.campaignName}</p>
+                    </div>
+                    <Badge variant="outline" className={lead.score >= 80 ? "border-primary/40 bg-primary/10 text-primary" : ""}>{lead.score}</Badge>
+                  </div>
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    {lead.email && <p className="flex min-w-0 items-center gap-2"><Mail className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{lead.email}</span></p>}
+                    {lead.phone && <p className="flex items-center gap-2"><PhoneCall className="size-3.5 shrink-0" aria-hidden="true" />{lead.phone}</p>}
+                    {lead.website && <p className="flex min-w-0 items-center gap-2"><Globe className="size-3.5 shrink-0" aria-hidden="true" /><span className="truncate">{lead.website}</span></p>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className={statusStyle(lead.status)}>{STATUS_OPTIONS.find((status) => status.value === lead.status)?.label}</Badge>
+                    <Badge variant="secondary">Email {lead.emailSent ? "sent" : "not sent"}</Badge>
+                    <Badge variant="secondary">Call {lead.called ? "logged" : "not logged"}</Badge>
+                  </div>
+                  {lead.emailBody && <p className="line-clamp-2 text-xs text-muted-foreground">{lead.emailBody}</p>}
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full min-w-[1120px] text-left text-sm">
+                <thead className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-medium">Business</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Campaign</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Contact</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Lead score</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Email sent</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Called</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Outreach draft</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {visibleLeads.map((lead) => (
+                    <tr key={lead.id} className="align-top hover:bg-muted/30">
+                      <td className="max-w-64 px-4 py-3">
+                        <Button type="button" variant="link" className="h-auto justify-start p-0 text-left font-medium" onClick={() => onOpenLead(lead.id)}>{lead.name}<ArrowRight className="ml-1 size-3.5" aria-hidden="true" /></Button>
+                        <p className="mt-1 truncate text-xs text-muted-foreground">{lead.website || lead.address || "—"}</p>
+                      </td>
+                      <td className="max-w-48 px-4 py-3">{lead.campaignName}</td>
+                      <td className="max-w-56 space-y-1 px-4 py-3 text-xs">
+                        {lead.email && <p className="truncate">{lead.email}</p>}
+                        {lead.phone && <p className="text-muted-foreground">{lead.phone}</p>}
+                        {!lead.email && !lead.phone && <span className="text-muted-foreground">—</span>}
+                      </td>
+                      <td className="px-4 py-3"><Badge variant="outline" className={lead.score >= 80 ? "border-primary/40 bg-primary/10 text-primary" : ""}>{lead.score}</Badge></td>
+                      <td className="px-4 py-3"><Badge variant="outline" className={statusStyle(lead.status)}>{STATUS_OPTIONS.find((status) => status.value === lead.status)?.label}</Badge></td>
+                      <td className="px-4 py-3 text-muted-foreground">{lead.emailSent ? "Yes" : "No"}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{lead.called ? "Yes" : "No"}</td>
+                      <td className="max-w-72 px-4 py-3"><p className="line-clamp-2 text-xs text-muted-foreground">{lead.emailBody || lead.callScript || "—"}</p></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <div className="border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          Showing {visibleLeads.length} of {leads.length} leads · Changes are stored in this browser
+        </div>
+      </section>
     </div>
   );
 }

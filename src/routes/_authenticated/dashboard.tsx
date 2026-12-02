@@ -224,8 +224,13 @@ function Dashboard() {
 
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border px-5 py-4">
-                <h2 className="text-sm font-semibold">Campaigns</h2>
-                {query.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                <h2 className="text-sm font-semibold">Recent campaigns</h2>
+                <div className="flex items-center gap-2">
+                  {query.isFetching && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  <Button asChild variant="ghost" size="sm" className="gap-1">
+                    <Link to="/campaigns">View all <ArrowRight className="h-3.5 w-3.5" /></Link>
+                  </Button>
+                </div>
               </div>
 
               {query.isLoading && (
@@ -247,7 +252,7 @@ function Dashboard() {
               )}
 
               <div className="divide-y divide-border">
-                {query.data?.map((c) => {
+                {query.data?.slice(0, 3).map((c) => {
                   const leadCount = (c.leads as unknown as Array<{ count: number }>)?.[0]?.count ?? 0;
                   return (
                     <div

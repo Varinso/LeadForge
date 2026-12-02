@@ -1,5 +1,5 @@
 - [x] Keep live campaigns and integrations behind sign-in; add an optional no-login demo with browser-local sample data and disabled external actions.
 - [x] Verify demo navigation and representative local changes; check diagnostics and commit the finished work.
-- [ ] Add a dedicated Campaigns page and move full campaign browsing out of Overview.
-- [ ] Add a Leads page with campaign/status filters, scores, and outreach checklist details in live and demo workspaces.
+- [x] Add a dedicated Campaigns page and move full campaign browsing out of Overview.
+- [x] Add a Leads page with campaign/status filters, scores, and outreach checklist details in live and demo workspaces.
 - [ ] Verify desktop/mobile navigation and filters, then commit the changes.
