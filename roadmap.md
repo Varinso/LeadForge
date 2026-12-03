@@ -2,4 +2,5 @@
 - [x] Verify demo navigation and representative local changes; check diagnostics and commit the finished work.
 - [x] Add a dedicated Campaigns page and move full campaign browsing out of Overview.
 - [x] Add a Leads page with campaign/status filters, scores, and outreach checklist details in live and demo workspaces.
+- [ ] Make live Leads entries open lead details on the Leads page rather than navigating to a campaign.
 - [ ] Verify desktop/mobile navigation and filters, then commit the changes.

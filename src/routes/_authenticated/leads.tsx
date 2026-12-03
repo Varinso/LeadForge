@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -8,6 +8,7 @@ import { ScoreBadge } from "@/components/score-badge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
   Select,
   SelectContent,
@@ -44,6 +45,7 @@ function LeadsPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [campaignFilter, setCampaignFilter] = useState("all");
+  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const campaignsQuery = useQuery({ queryKey: ["campaigns"], queryFn: () => fetchCampaigns() });
   const leadsQuery = useQuery({
     queryKey: ["leads"],
@@ -69,6 +71,7 @@ function LeadsPage() {
   }, [campaignFilter, leadsQuery.data, search, statusFilter]);
 
   const hotCount = (leadsQuery.data ?? []).filter((lead) => (lead.lead_score ?? 0) >= 80).length;
+  const selectedLead = (leadsQuery.data ?? []).find((lead) => lead.id === selectedLeadId) ?? null;
 
   return (
     <AppShell>
@@ -135,8 +138,8 @@ function LeadsPage() {
                   <article key={lead.id} className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <Button asChild variant="link" className="h-auto justify-start p-0 text-left font-semibold">
-                          <Link to="/campaigns/$id" params={{ id: lead.campaign_id }}>{lead.name}<ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+                        <Button type="button" variant="link" className="h-auto justify-start p-0 text-left font-semibold" onClick={() => setSelectedLeadId(lead.id)}>
+                          {lead.name}<ArrowRight className="ml-1 h-3.5 w-3.5" />
                         </Button>
                         <p className="mt-1 truncate text-xs text-muted-foreground">{lead.campaigns?.name ?? "Campaign"}</p>
                       </div>
@@ -175,8 +178,8 @@ function LeadsPage() {
                     {visibleLeads.map((lead) => (
                       <tr key={lead.id} className="align-top hover:bg-muted/30">
                         <td className="max-w-64 px-4 py-3">
-                          <Button asChild variant="link" className="h-auto justify-start p-0 text-left font-medium">
-                            <Link to="/campaigns/$id" params={{ id: lead.campaign_id }}>{lead.name}<ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+                          <Button type="button" variant="link" className="h-auto justify-start p-0 text-left font-medium" onClick={() => setSelectedLeadId(lead.id)}>
+                            {lead.name}<ArrowRight className="ml-1 h-3.5 w-3.5" />
                           </Button>
                           <p className="mt-1 truncate text-xs text-muted-foreground">{lead.website ?? lead.address ?? "—"}</p>
                         </td>
@@ -200,6 +203,68 @@ function LeadsPage() {
           )}
         </section>
       </div>
+      <Sheet open={Boolean(selectedLead)} onOpenChange={(open) => !open && setSelectedLeadId(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+          {selectedLead && (
+            <>
+              <SheetHeader className="pr-8">
+                <SheetTitle>{selectedLead.name}</SheetTitle>
+                <SheetDescription>
+                  {selectedLead.campaigns?.name ?? "Campaign"} · {selectedLead.category ?? "Prospect"}
+                </SheetDescription>
+              </SheetHeader>
+              <div className="mt-6 space-y-6 px-1 pb-8">
+                <div className="flex flex-wrap items-center gap-2">
+                  <ScoreBadge score={selectedLead.lead_score} tier={selectedLead.score_tier} />
+                  <Badge variant="outline">{STATUS_LABELS[selectedLead.status] ?? selectedLead.status}</Badge>
+                  <Badge variant="secondary">Email {selectedLead.email_sent ? "sent" : "not sent"}</Badge>
+                  <Badge variant="secondary">Call {selectedLead.called ? "logged" : "not logged"}</Badge>
+                </div>
+                <section className="space-y-3" aria-label="Contact information">
+                  <h2 className="text-xs font-semibold uppercase text-muted-foreground">Contact information</h2>
+                  <dl className="grid gap-3 sm:grid-cols-2">
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">Email</dt>
+                      <dd className="mt-1 break-words text-sm">{selectedLead.email || "Not available"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">Phone</dt>
+                      <dd className="mt-1 break-words text-sm">{selectedLead.phone || "Not available"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">Website</dt>
+                      <dd className="mt-1 break-words text-sm">{selectedLead.website || "Not available"}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">Address</dt>
+                      <dd className="mt-1 break-words text-sm">{selectedLead.address || "Not available"}</dd>
+                    </div>
+                  </dl>
+                </section>
+                {selectedLead.ai_summary && (
+                  <section className="space-y-2">
+                    <h2 className="text-xs font-semibold uppercase text-muted-foreground">AI summary</h2>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed">{selectedLead.ai_summary}</p>
+                  </section>
+                )}
+                {(selectedLead.email_subject || selectedLead.email_body) && (
+                  <section className="space-y-2">
+                    <h2 className="text-xs font-semibold uppercase text-muted-foreground">Email draft</h2>
+                    {selectedLead.email_subject && <p className="text-sm font-medium">{selectedLead.email_subject}</p>}
+                    {selectedLead.email_body && <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{selectedLead.email_body}</p>}
+                  </section>
+                )}
+                {selectedLead.call_script && (
+                  <section className="space-y-2">
+                    <h2 className="text-xs font-semibold uppercase text-muted-foreground">Call script</h2>
+                    <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{selectedLead.call_script}</p>
+                  </section>
+                )}
+              </div>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
     </AppShell>
   );
 }
